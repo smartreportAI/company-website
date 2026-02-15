@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 20% 98%;
+    --foreground: 24 10% 10%;
+    --card: 40 20% 98%;
+    --card-foreground: 24 10% 10%;
+    /* Refined teal-green (softer, more professional) */
+    --primary: 166 76% 38%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 40 15% 92%;
+    --secondary-foreground: 24 10% 10%;
+    --muted: 40 15% 92%;
+    --muted-foreground: 24 10% 45%;
+    --accent: 40 20% 94%;
+    --accent-foreground: 24 10% 10%;
+    --destructive: 0 84% 60%;
+    --border: 24 6% 90%;
+    --input: 24 6% 90%;
+    --ring: 166 76% 38%;
+  }
+  .dark {
+    /* Deep black theme */
+    --background: 0 0% 4%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 6%;
+    --card-foreground: 0 0% 98%;
+    --primary: 166 76% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 10%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 10%;
+    --muted-foreground: 0 0% 60%;
+    --accent: 0 0% 12%;
+    --accent-foreground: 0 0% 98%;
+    --border: 0 0% 14%;
+    --input: 0 0% 14%;
+    --ring: 166 76% 42%;
+  }
+  html {
+    scroll-behavior: smooth;
+    background-color: hsl(var(--background));
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  html:not(.dark) {
+    color-scheme: light;
+  }
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: var(--font-inter), system-ui, sans-serif;
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--background));
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .animate-in {
+    animation-duration: var(--animate-duration, 500ms);
+    animation-fill-mode: both;
+    animation-timing-function: var(--animate-ease, ease-out);
+  }
+  .fill-mode-backwards {
+    animation-fill-mode: backwards;
+  }
+  .fade-in {
+    animation-name: fade-in;
+  }
+  .slide-in-from-bottom-10 {
+    animation-name: slide-in-from-bottom-10;
+  }
+  .mask-y-from-80\% {
+    mask-image: linear-gradient(to bottom, black 0%, black 80%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 0%, black 80%, transparent 100%);
+  }
+  .mask-y-to-100\% {
+    mask-image: linear-gradient(to bottom, transparent 0%, black 80%, black 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 80%, black 100%);
+  }
+  .bg-linear-to-b {
+    background-image: linear-gradient(to bottom, var(--tw-gradient-stops));
+  }
+  /* Hero capability badges: seamless loop scroll */
+  @keyframes hero-badges-scroll {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+  .hero-badges-track {
+    display: flex;
+    width: max-content;
+    animation: hero-badges-scroll 25s linear infinite;
+  }
+  .hero-badges-track:hover {
+    animation-play-state: paused;
+  }
+}
