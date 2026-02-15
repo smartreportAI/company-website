@@ -78,7 +78,7 @@ function LanguageSwitcher() {
             setCurrentLang((prev) => (prev + 1) % languages.length)
         }, 2000)
         return () => clearInterval(interval)
-    }, [])
+    }, [languages.length])
 
     return (
         <div className="flex items-center justify-center h-full">
@@ -199,7 +199,7 @@ function WhiteLabelDemo() {
             setColorIndex((prev) => (prev + 1) % colors.length)
         }, 1500)
         return () => clearInterval(interval)
-    }, [])
+    }, [colors.length])
 
     return (
         <div className="flex items-center justify-center h-full gap-3">
@@ -366,7 +366,7 @@ export default function BentoGridDifferentiators() {
                                 Customizable Branding
                             </h3>
                             <p className="text-muted-foreground text-sm mt-1.5 leading-relaxed">
-                                Tailor colors, logos, and layouts to your lab's identity.
+                                Tailor colors, logos, and layouts to your lab&apos;s identity.
                             </p>
                         </div>
                     </motion.div>
