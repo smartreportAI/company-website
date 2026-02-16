@@ -1,11 +1,11 @@
 import { HeroSection, LogosSection } from "@/components/ui/hero-1";
 import Problem from "@/components/sections/Problem";
-import HowItWorks from "@/components/sections/HowItWorks";
+import { HowItWorks } from "@/components/ui/how-it-works";
 import ReportTypes from "@/components/sections/ReportTypes";
 import Features from "@/components/sections/Features";
 import Differentiators from "@/components/sections/Differentiators";
-import UseCases from "@/components/sections/UseCases";
-import Integrations from "@/components/sections/Integrations";
+import UseCases from "@/components/ui/use-cases";
+import IntegrationsSection from "@/components/ui/integrations-section";
 import PricingCTA from "@/components/sections/PricingCTA";
 import FAQ from "@/components/sections/FAQ";
 import FooterSection from "@/components/sections/FooterSection";
@@ -21,7 +21,7 @@ export default function Home() {
       <Features />
       <Differentiators />
       <UseCases />
-      <Integrations />
+      <IntegrationsSection />
       <PricingCTA />
       <FAQ />
       <FooterSection />

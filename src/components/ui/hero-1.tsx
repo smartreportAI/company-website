@@ -77,7 +77,7 @@ export function HeroSection() {
           )}
         >
           <RocketIcon className="size-3 text-muted-foreground" />
-          <span className="text-xs">New: Essential, In-Depth & Adaptive report types</span>
+          <span className="text-xs">New: Smarter lab reports, API-first</span>
           <span className="block h-5 border-l border-border" />
           <ArrowRightIcon className="size-3 duration-150 ease-out group-hover:translate-x-1" />
         </Link>
@@ -123,7 +123,13 @@ export function LogosSection() {
       <h2 className="mb-7 text-center font-medium text-sm text-muted-foreground tracking-tight sm:text-base md:text-lg">
         Built for <span className="text-foreground font-medium">diagnostic labs</span> partner ready from day one
       </h2>
-      <div className="relative z-10 w-full overflow-hidden py-2">
+      <div
+        className="relative z-10 w-full overflow-hidden py-2"
+        style={{
+          maskImage: "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
+        }}
+      >
         <div className="cursor-pointer hero-badges-track gap-3" style={{ gap: "12px" }}>
           {capabilityBadges.map((label) => (
             <span
