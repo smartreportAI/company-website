@@ -32,6 +32,7 @@ const socialLinks = [
 ];
 
 const navLinks = [
+    { label: "Parse PDF", href: "#upload-pdf" },
     { label: "Features", href: "#features" },
     { label: "How It Works", href: "#how-it-works" },
     { label: "Pricing", href: "#pricing" },

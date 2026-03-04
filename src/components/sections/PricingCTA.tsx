@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRightIcon, PlusIcon } from "lucide-react";
+import Link from "next/link";
+import { ArrowRightIcon, PlusIcon, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { useRef, useState, MouseEvent } from "react";
@@ -94,15 +95,29 @@ export default function PricingCTA() {
             variant="outline"
             size="lg"
             className="w-full sm:w-auto text-base px-8 py-6 border-primary/30 hover:border-primary/50 hover:bg-primary/5"
+            asChild
+          >
+            <Link href="#upload-pdf">
+              <FileText className="size-5 mr-2" />
+              Parse PDF
+            </Link>
+          </Button>
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-full sm:w-auto text-base px-8 py-6 border-primary/30 hover:border-primary/50 hover:bg-primary/5"
           >
             Contact Sales
           </Button>
           <Button
             size="lg"
             className="w-full sm:w-auto text-base px-8 py-6 group shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-shadow"
+            asChild
           >
-            Book a Demo
-            <ArrowRightIcon className="size-5 ml-2 transition-transform group-hover:translate-x-1" />
+            <Link href="#book-demo">
+              Book a Demo
+              <ArrowRightIcon className="size-5 ml-2 transition-transform group-hover:translate-x-1" />
+            </Link>
           </Button>
         </div>
       </motion.div>

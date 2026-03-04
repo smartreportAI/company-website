@@ -9,12 +9,14 @@ import IntegrationsSection from "@/components/ui/integrations-section";
 import PricingCTA from "@/components/sections/PricingCTA";
 import FAQ from "@/components/sections/FAQ";
 import FooterSection from "@/components/sections/FooterSection";
+import ParseLabReportSection from "@/components/sections/ParseLabReportSection";
 
 export default function Home() {
   return (
     <div className="flex w-full flex-col">
       <HeroSection />
       <LogosSection />
+      <ParseLabReportSection />
       <Problem />
       <HowItWorks />
       <ReportTypes />

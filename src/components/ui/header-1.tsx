@@ -12,6 +12,7 @@ import { ReportForgeWordmark } from "@/components/ui/reportforge-wordmark";
 import { Sun, Moon } from "lucide-react";
 
 const links = [
+  { label: "Parse PDF", href: "#upload-pdf" },
   { label: "How It Works", href: "#how-it-works" },
   { label: "Features", href: "#features" },
   { label: "FAQ", href: "#faq" },
@@ -105,6 +106,11 @@ export function Header() {
           ))}
         </div>
         <div className="flex flex-col gap-2">
+          <Button className="w-full" variant="outline" asChild>
+            <Link href="#upload-pdf" onClick={() => setOpen(false)}>
+              Parse PDF
+            </Link>
+          </Button>
           <Button className="w-full" asChild>
             <Link href="#book-demo" onClick={() => setOpen(false)}>
               Book a Demo

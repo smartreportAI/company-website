@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { RocketIcon, ArrowRightIcon, PhoneCallIcon } from "lucide-react";
+import { RocketIcon, ArrowRightIcon, PhoneCallIcon, FileText } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 
 /* Startup-friendly: capabilities we support (not third-party logos) */
@@ -70,7 +70,7 @@ export function HeroSection() {
         </div>
 
         <Link
-          href="#report-types"
+          href="#upload-pdf"
           className={cn(
             "group mx-auto flex w-fit items-center gap-3 rounded-full border bg-card px-3 py-1 shadow",
             "fade-in slide-in-from-bottom-10 animate-in fill-mode-backwards transition-all delay-500 duration-500 ease-out"
@@ -99,16 +99,22 @@ export function HeroSection() {
         </p>
 
         <div className="fade-in slide-in-from-bottom-10 flex animate-in flex-row flex-wrap items-center justify-center gap-3 fill-mode-backwards pt-2 delay-300 duration-500 ease-out">
-          <Button className="rounded-full" size="lg" variant="secondary" asChild>
+          <Button className="rounded-full" size="lg" asChild>
             <Link href="#book-demo">
               <PhoneCallIcon className="size-4 mr-2" data-icon="inline-start" />
               Book a Demo
             </Link>
           </Button>
-          <Button className="rounded-full" size="lg" asChild>
+          <Button className="rounded-full" size="lg" variant="outline" asChild>
             <Link href="#how-it-works">
               See How It Works
               <ArrowRightIcon className="size-4 ms-2" data-icon="inline-end" />
+            </Link>
+          </Button>
+          <Button className="rounded-full" size="lg" variant="outline" asChild>
+            <Link href="#upload-pdf">
+              <FileText className="size-4 mr-2" data-icon="inline-start" />
+              Parse PDF
             </Link>
           </Button>
         </div>
