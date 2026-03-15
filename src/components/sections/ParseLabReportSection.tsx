@@ -2,13 +2,33 @@
 
 import { useState, useRef, useEffect } from "react";
 import { FileUpload } from "@/components/ui/file-upload";
-import { ParsedReportView, type ParsedReportResponse } from "@/components/ui/parsed-report-view";
+import {
+  ParsedReportView,
+  type ParsedReportResponse,
+  type ReportData,
+} from "@/components/ui/parsed-report-view";
 import { Button } from "@/components/ui/button";
 import { Loader2, FileDown, ExternalLink } from "lucide-react";
 
-const SMART_REPORT_BASE =
+const SMART_REPORT_BASE = (
   (typeof process !== "undefined" && process.env.NEXT_PUBLIC_SMART_REPORT_API) ||
-  "https://smart-report-engine.onrender.com";
+  "https://smart-report-engine.onrender.com"
+).replace(/\/$/, "");
+
+type GenerateReportPayload = {
+  tenantId: string;
+  output: "pdf" | "html";
+  reportData: ReportData;
+};
+
+type GenerateReportResponse = {
+  success?: boolean;
+  data?: {
+    pdfBase64?: string;
+  };
+  message?: unknown;
+  error?: unknown;
+};
 
 function base64ToBlobUrl(base64: string, mime: string): string {
   const binary = atob(base64);
@@ -56,24 +76,35 @@ export default function ParseLabReportSection() {
     }
   }, [parsedData]);
 
+  const buildGeneratePayload = (data: ParsedReportResponse): GenerateReportPayload => {
+    const basePatientId = data.reportData.patientId || "PT-UNKNOWN";
+    return {
+      // Keep tenant fixed to the known configured template so QR/meta blocks resolve consistently.
+      tenantId: "demo",
+      output: "pdf",
+      reportData: {
+        ...data.reportData,
+        // Force a fresh ID per request so backend cache does not return a stale generated report.
+        patientId: `${basePatientId}-${Date.now()}`,
+      },
+    };
+  };
+
   const handleGenerateSmartReport = async () => {
     if (!parsedData) return;
     setGenerateError(null);
     setGeneratedPdfBase64(null);
     setGenerateLoading(true);
     try {
-      const payload = {
-        ...parsedData,
-        tenantId: "demo",
-      };
+      const payload = buildGeneratePayload(parsedData);
       const res = await fetch(`${SMART_REPORT_BASE}/reports/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const json = await res.json().catch(() => ({}));
+      const json = (await res.json().catch(() => ({}))) as GenerateReportResponse;
       if (!res.ok) {
-        const raw = (json as { message?: unknown; error?: unknown }) || {};
+        const raw = json || {};
         const message = buildUserErrorMessage(raw, res.statusText);
         setGenerateError(message);
         return;

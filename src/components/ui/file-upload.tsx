@@ -3,19 +3,137 @@
 import { cn } from "@/lib/utils";
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Upload as IconUpload, X, FileText, Loader2 } from "lucide-react";
+import {
+  AlertTriangle,
+  FileText,
+  FileWarning,
+  Loader2,
+  Upload as IconUpload,
+  WifiOff,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDropzone } from "react-dropzone";
+import type { LucideIcon } from "lucide-react";
 
 const mainVariant = {
   initial: { x: 0, y: 0 },
   animate: { x: 20, y: -20, opacity: 0.9 },
 };
 
-const API_BASE =
+const API_BASE = (
   typeof process !== "undefined" && process.env.NEXT_PUBLIC_PDF_PARSER_API
     ? process.env.NEXT_PUBLIC_PDF_PARSER_API
-    : "https://pdf-parser-backend-ucsr.onrender.com";
+    : "https://pdf-parser-backend-production.up.railway.app"
+).replace(/\/$/, "");
+
+type UploadErrorState = {
+  title: string;
+  summary: string;
+  detail?: string;
+  hint?: string;
+  icon: LucideIcon;
+};
+
+function truncateText(value: string, limit = 220) {
+  if (value.length <= limit) return value;
+  return `${value.slice(0, limit).trimEnd()}...`;
+}
+
+function cleanErrorMessage(raw: string) {
+  return raw.replace(/\s+/g, " ").trim();
+}
+
+function getErrorPreview(raw: string) {
+  const previewIndex = raw.toLowerCase().indexOf("preview:");
+  if (previewIndex === -1) return undefined;
+
+  const preview = raw.slice(previewIndex + "preview:".length).trim();
+  return preview ? truncateText(preview, 260) : undefined;
+}
+
+function formatUploadError(raw: string): UploadErrorState {
+  const message = cleanErrorMessage(raw);
+  const lower = message.toLowerCase();
+
+  if (lower.includes("invalid json") || lower.includes("parse error")) {
+    return {
+      title: "Parser returned malformed data",
+      summary:
+        "The PDF was uploaded, but the parsing service responded with lab report JSON the app could not safely read.",
+      detail: getErrorPreview(message),
+      hint: "Try parsing the file once more. If it keeps failing, the backend response for this PDF needs to be corrected.",
+      icon: FileWarning,
+    };
+  }
+
+  if (lower.includes("failed to fetch") || lower.includes("network error")) {
+    return {
+      title: "Parser service is unreachable",
+      summary:
+        "The app could not contact the PDF parsing service. This is usually a temporary network or backend availability issue.",
+      detail: truncateText(message),
+      hint: "Check the backend status, then retry the upload.",
+      icon: WifiOff,
+    };
+  }
+
+  if (
+    lower.includes("maximum size") ||
+    lower.includes("invalid file type") ||
+    lower.includes("pdf only") ||
+    lower.includes("upload failed")
+  ) {
+    return {
+      title: "This file could not be uploaded",
+      summary: truncateText(message),
+      hint: "Use a single PDF file that matches the size limit, then try again.",
+      icon: AlertTriangle,
+    };
+  }
+
+  return {
+    title: "Parsing failed",
+    summary: truncateText(message),
+    hint: "Retry with the same PDF. If the issue persists, inspect the backend response for this document.",
+    icon: AlertTriangle,
+  };
+}
+
+function UploadErrorPanel({ error }: { error: string }) {
+  const formatted = formatUploadError(error);
+  const Icon = formatted.icon;
+
+  return (
+    <div className="w-full rounded-2xl border border-destructive/25 bg-[linear-gradient(180deg,hsl(var(--destructive)/0.12),hsl(var(--destructive)/0.04)_48%,hsl(var(--card))_100%)] p-4 text-left shadow-[0_0_0_1px_hsl(var(--destructive)/0.06)] backdrop-blur-sm sm:p-5">
+      <div className="flex items-start gap-3">
+        <div className="mt-0.5 rounded-xl border border-destructive/20 bg-destructive/10 p-2 text-destructive">
+          <Icon className="h-4 w-4" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-sm font-semibold text-foreground">{formatted.title}</p>
+            <span className="rounded-full border border-destructive/20 bg-destructive/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-destructive">
+              Parse error
+            </span>
+          </div>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">{formatted.summary}</p>
+          {formatted.detail && (
+            <div className="mt-3 rounded-xl border border-white/5 bg-black/20 p-3 text-xs leading-5 text-foreground/80">
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-destructive/80">
+                Backend preview
+              </p>
+              <p className="break-words">{formatted.detail}</p>
+            </div>
+          )}
+          {formatted.hint && (
+            <p className="mt-3 text-xs leading-5 text-muted-foreground">{formatted.hint}</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /** PDF upload for lab report parsing. Themed for ReportForge. Parse button calls POST /parse-and-report (see INTEGRATION.md). */
 export function FileUpload({
@@ -159,7 +277,9 @@ export function FileUpload({
           </p>
 
           {error && (
-            <p className="mt-2 text-sm text-destructive">{error}</p>
+            <div className="mt-4 w-full max-w-xl">
+              <UploadErrorPanel error={error} />
+            </div>
           )}
 
           <div className="relative mx-auto mt-6 w-full max-w-xl">
@@ -202,12 +322,15 @@ export function FileUpload({
                     </div>
                   </motion.div>
                 ))}
-                <div className="relative z-40 mt-4 flex flex-col items-center gap-2">
-                  {parseError && (
-                    <p className="text-sm text-destructive">{parseError}</p>
-                  )}
+                <div className="relative z-40 mt-4 flex w-full flex-col items-center gap-3">
+                  {parseError && <UploadErrorPanel error={parseError} />}
                   {parseSuccess && (
-                    <p className="text-sm text-primary">Report parsed successfully.</p>
+                    <div className="w-full rounded-2xl border border-primary/20 bg-[linear-gradient(180deg,hsl(var(--primary)/0.14),hsl(var(--primary)/0.05)_52%,hsl(var(--card))_100%)] px-4 py-3 text-left shadow-[0_0_0_1px_hsl(var(--primary)/0.08)]">
+                      <p className="text-sm font-medium text-foreground">Report parsed successfully.</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Structured lab data is ready below. You can now review it or generate the smart report PDF.
+                      </p>
+                    </div>
                   )}
                   <Button
                     type="button"
